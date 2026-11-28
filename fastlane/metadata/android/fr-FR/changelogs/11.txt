@@ -1,0 +1,4 @@
+• Écran PoC pour petits écrans et appareils PoC : état en grand, choix du nœud, pavé directionnel et clavier (tapez un nœud ou du DTMF)
+• N’importe quelle touche peut être le PTT physique, même écran éteint (service d’accessibilité facultatif)
+• PTT des appareils PoC Inrico, Runbo, Sonim, MeiG…
+• LED RX/TX (vert/rouge)

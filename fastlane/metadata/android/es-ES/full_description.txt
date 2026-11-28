@@ -12,6 +12,11 @@ FUNCIONES
 • PTT externo: tecla de bajar volumen e intents PTT (vale para micros Bluetooth con PTT Bridge)
 • Español, inglés, portugués, italiano, francés y alemán
 
+USO DEL SERVICIO DE ACCESIBILIDAD
+• La app usa la API de accesibilidad de Android (AccessibilityService) solo para recibir la tecla PTT física que asignes, para que funcione con la app minimizada o la pantalla apagada.
+• No lee la pantalla, ni otras apps, ni lo que escribes, y deja pasar el resto de teclas. No recoge, guarda ni comparte ningún dato.
+• Es opcional: la app lo explica y pide tu aceptación antes de abrir los ajustes de accesibilidad, y puedes desactivarlo cuando quieras.
+
 REQUISITOS
 • Licencia de radioaficionado. Transmitir a través de un nodo está sujeto a la normativa de tu país.
 • Acceso a un nodo AllStarLink (se recomienda ASL3) accesible desde Internet (UDP 4569).

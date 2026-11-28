@@ -12,6 +12,11 @@ FUNKTIONEN
 • Externe PTT: Leiser-Taste und PTT-Broadcasts (funktioniert mit Bluetooth-Handmikrofonen über PTT Bridge)
 • Deutsch, Englisch, Spanisch, Portugiesisch, Italienisch und Französisch
 
+NUTZUNG DER BEDIENUNGSHILFE
+• Die App nutzt die Android-Bedienungshilfen-API (AccessibilityService) nur, um die zugewiesene Hardware-PTT-Taste zu empfangen, damit sie bei minimierter App oder ausgeschaltetem Bildschirm funktioniert.
+• Sie liest weder den Bildschirm noch andere Apps oder Eingaben und lässt alle anderen Tasten durch. Es werden keine Daten erfasst, gespeichert oder weitergegeben.
+• Optional: Die App erklärt es und bittet um Zustimmung, bevor sie die Einstellungen öffnet; jederzeit abschaltbar.
+
 VORAUSSETZUNGEN
 • Eine Amateurfunkgenehmigung. Senden über einen Node unterliegt den Vorschriften deines Landes.
 • Zugang zu einem AllStarLink-Node (ASL3 empfohlen), der aus dem Internet erreichbar ist (UDP 4569).

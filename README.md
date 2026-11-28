@@ -5,7 +5,9 @@ AllStar node over IAX, browse the whole network, link to any node and talk, all 
 
 *[Versión en español más abajo](#español)*
 
-> Status: **early development (0.1.x)**. Not yet on Google Play.
+> On [Google Play](https://play.google.com/store/apps/details?id=ovh.adan.allstar) (Android 7+).
+> **Mobile ASL Client Lite** for old PoC radios (Android 4.4+, small screens) is in the
+> [GitHub releases](https://github.com/pyopower/allstar-mobile/releases).
 
 ## How it works
 
@@ -32,6 +34,16 @@ phone ──IAX2 (ulaw)──▶ your node ──AllStar links──▶ any node
 - External PTT: volume-down key, and broadcast intents `android.intent.action.PTT.down` / `PTT.up`
   (works with [PTT Bridge](https://github.com/pyopower/ptt-bridge) for Bluetooth speaker-mics)
 - English, Spanish, Portuguese, Italian, French and German: follows the phone language or pick one in Settings
+- **PoC radios and small screens**: a simple one-screen layout (automatic on small screens and devices with a
+  keypad), D-pad navigation, the radio keypad types a node number or DTMF, any key can be the hardware PTT
+  (optional accessibility service for the screen off), and the PTT broadcasts of Inrico, Runbo, Sonim, MeiG… radios
+- **RX/TX LED**: green receiving, red transmitting (Inrico/Concox front LED, or the notification light up to Android 7)
+
+## Lite build (Android 4.4+)
+
+`ovh.adan.allstar.lite` is the same client with a minimal Views UI for old PoC radios such as the
+Inrico T298S (Android 4.4, 240×320). It installs next to the normal app. Download the APK from the
+[releases](https://github.com/pyopower/allstar-mobile/releases).
 
 ## Node setup
 
@@ -82,8 +94,11 @@ IAX user and password.
 
 Requires JDK 17+ and the Android SDK (compileSdk 36).
 
+Requires the NDK 25.2.9519653 too (small JNI library for the PoC LED).
+
 ```sh
-./gradlew assembleDebug
+./gradlew assembleFullDebug     # phones, Android 7+
+./gradlew assembleLiteDebug     # old PoC radios, Android 4.4+
 ```
 
 ## License
@@ -104,6 +119,8 @@ busca en toda la red, enlaza con cualquier nodo y habla desde el móvil.
 - Estado en vivo (stats.allstarlink.org), enlazar `*3`, solo escuchar `*2`, desenlazar `*1`, desenlazar todo, teclado DTMF con comandos explicados, pestaña EchoLink (repetidores, enlaces y salas conectados ahora, con favoritos propios), indicador de nodos AllStar en línea
 - Favoritos, recientes y varios perfiles de nodo
 - PTT externo: tecla de bajar volumen e intents `android.intent.action.PTT.down` / `PTT.up`
+- **Equipos PoC y pantallas pequeñas**: pantalla única sencilla (automática en pantallas pequeñas y equipos con teclado), manejo con cruceta, el teclado del equipo teclea un nodo o DTMF, cualquier tecla puede ser el PTT físico y LED de RX/TX
+- **Versión Lite** (`ovh.adan.allstar.lite`, Android 4.4+) para PoC antiguos como el Inrico T298S: APK en las [releases](https://github.com/pyopower/allstar-mobile/releases)
 
 **Configurar el nodo con un solo comando** (instalación normal o Docker), en el nodo por SSH:
 

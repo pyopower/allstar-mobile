@@ -12,6 +12,11 @@ FUNZIONI
 • PTT esterno: tasto volume giù e intent PTT (funziona con microfoni Bluetooth tramite PTT Bridge)
 • Italiano, inglese, spagnolo, portoghese, francese e tedesco
 
+USO DEL SERVIZIO DI ACCESSIBILITÀ
+• L'app usa l'API di accessibilità di Android (AccessibilityService) solo per ricevere il tasto PTT fisico che assegni, così funziona con l'app ridotta a icona o lo schermo spento.
+• Non legge lo schermo, altre app o ciò che scrivi, e lascia passare tutti gli altri tasti. Nessun dato viene raccolto, salvato o condiviso.
+• È facoltativo: l'app lo spiega e chiede il tuo consenso prima di aprire le impostazioni di accessibilità, e puoi disattivarlo quando vuoi.
+
 REQUISITI
 • Licenza di radioamatore. Trasmettere attraverso un nodo è soggetto alle norme del tuo paese.
 • Accesso a un nodo AllStarLink (consigliato ASL3) raggiungibile da Internet (UDP 4569).

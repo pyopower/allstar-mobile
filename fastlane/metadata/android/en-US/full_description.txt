@@ -12,6 +12,11 @@ FEATURES
 • External PTT: volume-down key and PTT broadcast intents (works with Bluetooth speaker-mics through PTT Bridge)
 • English, Spanish, Portuguese, Italian, French and German
 
+USE OF THE ACCESSIBILITY SERVICE
+• The app uses the Android accessibility API (AccessibilityService) only to receive the hardware PTT key you assign, so it works with the app minimised or the screen off.
+• It does not read the screen, other apps or what you type, and lets every other key through. No data is collected, stored or shared.
+• It is optional: the app explains it and asks for your consent before opening the accessibility settings, and you can switch it off at any time.
+
 REQUIREMENTS
 • An amateur radio licence. Transmitting through a node is subject to your country's regulations.
 • Access to an AllStarLink node (ASL3 recommended) reachable from the Internet (UDP 4569).

@@ -1,0 +1,4 @@
+• Ecrã PoC para ecrãs pequenos e equipamentos PoC: estado grande, seletor de nó, direcional e teclado (escreva um nó ou DTMF)
+• Qualquer tecla pode ser o PTT físico, também com o ecrã desligado (serviço de acessibilidade opcional)
+• PTT dos PoC Inrico, Runbo, Sonim, MeiG…
+• LED de RX/TX (verde/vermelho)
