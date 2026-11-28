@@ -540,6 +540,8 @@ class LiteActivity : Activity() {
             if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
                 prefs.hwPttKey = code; prefs.hwPttAviso = -1; learn = false
                 toast(getString(R.string.hw_ptt_assigned, HwPtt.keyName(code))); show()
+                // explain the accessibility service right away (prominent disclosure)
+                if (!HwPtt.accessibilityOn(this)) askAccessibility()
             }
             return true
         }
