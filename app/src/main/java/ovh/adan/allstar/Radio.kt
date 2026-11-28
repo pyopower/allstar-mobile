@@ -481,6 +481,7 @@ object Radio {
 
     /** Hold the speaker-mic's PTT only while connected to a node and only if enabled in Settings. */
     fun updateBtPtt() {
+        HwPtt.update(app, _state.value.conn != Conn.DISCONNECTED)
         val want = prefs.btPtt && _state.value.conn != Conn.DISCONNECTED
         if (want == (btPtt != null)) return
         if (!want) {

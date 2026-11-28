@@ -44,6 +44,22 @@ import ovh.adan.allstar.ui.NodeSheet
 import ovh.adan.allstar.ui.NodesScreen
 import ovh.adan.allstar.ui.RadioScreen
 import ovh.adan.allstar.ui.SettingsScreen
+import ovh.adan.allstar.ui.PocKeys
+import ovh.adan.allstar.ui.PocScreen
+import ovh.adan.allstar.data.UiMode
+import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Alignment
+
+/** Small screen in both directions (PoC radios ~320x430 dp, not a phone at a large display size),
+ *  no touchscreen, or a phone keypad. */
+fun autoPoc(c: Configuration): Boolean =
+    (c.smallestScreenWidthDp in 1..339 && maxOf(c.screenWidthDp, c.screenHeightDp) < 560) ||
+        c.touchscreen == Configuration.TOUCHSCREEN_NOTOUCH || c.keyboard == Configuration.KEYBOARD_12KEY
 
 class MainActivity : ComponentActivity() {
     private var pendingConnect: Profile? = null
@@ -123,7 +139,20 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (Radio.prefs.volumeKeyPtt && event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN && Radio.state.value.conn == Conn.CONNECTED) {
+        val code = event.keyCode
+        // Settings > hardware PTT key > Assign: the next key pressed becomes the PTT
+        if (PocKeys.learnPtt) {
+            if (code == KeyEvent.KEYCODE_BACK) { if (event.action == KeyEvent.ACTION_UP) PocKeys.learnPtt = false; return true }
+            if (code != KeyEvent.KEYCODE_POWER && code != KeyEvent.KEYCODE_HOME) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    Radio.prefs.hwPttKey = code; Radio.prefs.hwPttAviso = -1; PocKeys.learnPtt = false
+                    Toast.makeText(this, getString(R.string.hw_ptt_assigned, HwPtt.keyName(code)), Toast.LENGTH_SHORT).show()
+                }
+                return true
+            }
+        }
+        if (Radio.state.value.conn == Conn.CONNECTED && HwPtt.onKey(event)) return true
+        if (Radio.prefs.volumeKeyPtt && code == KeyEvent.KEYCODE_VOLUME_DOWN && Radio.state.value.conn == Conn.CONNECTED) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 if (Radio.prefs.pttMode == ovh.adan.allstar.data.PttMode.HOLD) Radio.pttDown() else Radio.togglePtt()
             } else if (event.action == KeyEvent.ACTION_UP && Radio.prefs.pttMode == ovh.adan.allstar.data.PttMode.HOLD) {
@@ -131,7 +160,52 @@ class MainActivity : ComponentActivity() {
             }
             return true
         }
+        if (pocRadioShown && pocKeypad(event)) return true
         return super.dispatchKeyEvent(event)
+    }
+
+    /** PoC main screen: the radio keypad types DTMF or a node number; OK / call sends, back / delete erases. */
+    private var pocRadioShown = false
+    private var pocKeyAt = 0L
+    private fun pocKeypad(e: KeyEvent): Boolean {
+        val ch = when (e.keyCode) {
+            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> '0' + (e.keyCode - KeyEvent.KEYCODE_0)
+            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> '0' + (e.keyCode - KeyEvent.KEYCODE_NUMPAD_0)
+            KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_NUMPAD_MULTIPLY -> '*'
+            KeyEvent.KEYCODE_POUND -> '#'
+            else -> null
+        }
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - pocKeyAt > 20_000) PocKeys.buffer = ""          // forgotten half-typed number
+        if (ch != null) {
+            if (e.action == KeyEvent.ACTION_DOWN && PocKeys.buffer.length < 16) { PocKeys.buffer += ch; pocKeyAt = now }
+            return true
+        }
+        if (PocKeys.buffer.isEmpty()) return false
+        when (e.keyCode) {
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_CALL -> {
+                if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) {
+                    val b = PocKeys.buffer; PocKeys.buffer = ""
+                    // a bare number is a node: ask what to do with it; anything with * or # goes out as DTMF
+                    if (b.all { it.isDigit() }) PocKeys.actionsFor = b
+                    else if (Radio.state.value.conn == Conn.CONNECTED) Radio.dtmf(b)
+                }
+                return true
+            }
+            KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_CLEAR -> {
+                if (e.action == KeyEvent.ACTION_DOWN) { PocKeys.buffer = PocKeys.buffer.dropLast(1); pocKeyAt = now }
+                return true
+            }
+            KeyEvent.KEYCODE_ENDCALL -> { PocKeys.buffer = ""; return true }
+        }
+        return false
+    }
+
+    /** PoC layout when chosen, or (automatic) on small screens and radios without touch / with a keypad. */
+    private fun pocLayout(): Boolean = when (Radio.prefs.uiMode) {
+        UiMode.POC -> true
+        UiMode.NORMAL -> false
+        UiMode.AUTO -> autoPoc(resources.configuration)
     }
 
     @Composable
@@ -165,6 +239,32 @@ class MainActivity : ComponentActivity() {
             version++
         }
 
+        val poc = remember(version) { pocLayout() }
+        var pocPage by rememberSaveable { mutableIntStateOf(0) }
+        pocRadioShown = poc && pocPage == 0 && openNode == null
+        if (poc) {
+            goToNodes = { pocPage = 1 }
+            LaunchedEffect(addRequest) { if (addRequest != null) pocPage = 2 }
+            if (pocPage != 0) BackHandler { pocPage = 0 }
+            Scaffold(containerColor = MaterialTheme.colorScheme.background) { pad ->
+                Box(Modifier.fillMaxSize().padding(pad)) {
+                    if (pocPage == 0) PocScreen(state, active, favorites, recents, pttMode,
+                        hwPtt = prefs.hwPttKey >= 0,
+                        onConnect = { connect(it) }, onOpenNodes = { pocPage = 1 }, onOpenSettings = { pocPage = 2 },
+                        onOpenNode = { openNode = it })
+                    else Column(Modifier.fillMaxSize()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { pocPage = 0 }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.close)) }
+                            Text(stringResource(if (pocPage == 1) R.string.tab_nodes else R.string.tab_settings), style = MaterialTheme.typography.titleMedium)
+                        }
+                        Box(Modifier.weight(1f)) {
+                            if (pocPage == 1) NodesScreen(state, favorites, recents, toggleFav) { openNode = it }
+                            else Settings(profiles, addRequest, { addRequest = null }, version) { version++ }
+                        }
+                    }
+                }
+            }
+        } else
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
@@ -183,31 +283,37 @@ class MainActivity : ComponentActivity() {
                         onAddProfile = { tab = 2; addRequest = Profile() },
                         onOpenNode = { openNode = it })
                     1 -> NodesScreen(state, favorites, recents, toggleFav) { openNode = it }
-                    2 -> SettingsScreen(profiles, prefs.activeProfileId,
-                        onSaveProfile = { p ->
-                            prefs.profiles = prefs.profiles.filter { it.id != p.id } + p
-                            if (prefs.activeProfileId == null || prefs.profiles.size == 1) prefs.activeProfileId = p.id
-                            version++
-                        },
-                        onDeleteProfile = { p -> prefs.profiles = prefs.profiles.filter { it.id != p.id }; version++ },
-                        onSelectProfile = { prefs.activeProfileId = it.id; version++ },
-                        editRequest = addRequest, onEditRequestHandled = { addRequest = null },
-                        onImportLink = { mergeImport(it) },
-                        settingsVersion = version, onSettingsChanged = { version++ })
+                    2 -> Settings(profiles, addRequest, { addRequest = null }, version) { version++ }
                 }
             }
         }
 
         openNode?.let { n ->
             NodeSheet(n, state, n in favorites, onToggleFavorite = { toggleFav(n) }, onDismiss = { openNode = null },
-                onLinkRequested = { openNode = null; tab = 0 },
+                onLinkRequested = { openNode = null; tab = 0; pocPage = 0 },
                 onCallNode = if (active?.account == true) { num ->
                     val p = active.copy(node = num)
                     prefs.profiles = prefs.profiles.map { if (it.id == p.id) p else it }
                     version++
-                    openNode = null; tab = 0
+                    openNode = null; tab = 0; pocPage = 0
                     connect(p)
                 } else null)
         }
+    }
+
+    @Composable
+    private fun Settings(profiles: List<Profile>, addRequest: Profile?, onHandled: () -> Unit, version: Int, bump: () -> Unit) {
+        val prefs = Radio.prefs
+        SettingsScreen(profiles, prefs.activeProfileId,
+            onSaveProfile = { p ->
+                prefs.profiles = prefs.profiles.filter { it.id != p.id } + p
+                if (prefs.activeProfileId == null || prefs.profiles.size == 1) prefs.activeProfileId = p.id
+                bump()
+            },
+            onDeleteProfile = { p -> prefs.profiles = prefs.profiles.filter { it.id != p.id }; bump() },
+            onSelectProfile = { prefs.activeProfileId = it.id; bump() },
+            editRequest = addRequest, onEditRequestHandled = onHandled,
+            onImportLink = { mergeImport(it) },
+            settingsVersion = version, onSettingsChanged = bump)
     }
 }

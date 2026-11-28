@@ -54,6 +54,9 @@ data class Profile(
     }
 }
 
+/** Screen layout: AUTO picks POC on small screens or radios without a touchscreen / with a keypad. */
+enum class UiMode { AUTO, NORMAL, POC }
+
 enum class PttMode { HOLD, TOGGLE }
 
 /** How the app warns that the transmit timeout is about to cut the transmission. */
@@ -109,6 +112,22 @@ class Prefs(ctx: Context) {
     var volumeKeyPtt: Boolean
         get() = sp.getBoolean("volumeKeyPtt", false)
         set(v) { sp.edit().putBoolean("volumeKeyPtt", v).apply() }
+
+    /** Hardware key used as PTT (any key code), -1 = none. */
+    var hwPttKey: Int
+        get() = sp.getInt("hwPttKey", -1)
+        set(v) { sp.edit().putInt("hwPttKey", v).apply() }
+    /** Key code of the MeiG system broadcast that comes with the PTT key (learnt), -1 = unknown. */
+    var hwPttAviso: Int
+        get() = sp.getInt("hwPttAviso", -1)
+        set(v) { sp.edit().putInt("hwPttAviso", v).apply() }
+    var accAsked: Boolean
+        get() = sp.getBoolean("accAsked", false)
+        set(v) { sp.edit().putBoolean("accAsked", v).apply() }
+
+    var uiMode: UiMode
+        get() = runCatching { UiMode.valueOf(sp.getString("uiMode", "AUTO")!!) }.getOrDefault(UiMode.AUTO)
+        set(v) { sp.edit().putString("uiMode", v.name).apply() }
 
     var txTimeoutSec: Int
         get() = sp.getInt("txTimeout", 180)

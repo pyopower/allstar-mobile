@@ -13,6 +13,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -417,6 +423,17 @@ private fun PttButton(state: RadioState, mode: PttMode) {
                 Modifier.size(150.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.75f))))
                     .border(2.dp, Color.White.copy(alpha = if (enabled) 0.18f else 0.05f), CircleShape)
+                    // D-pad / keypad: OK on the focused button is the PTT
+                    .focusRing(CircleShape)
+                    .onKeyEvent { e ->
+                        if (e.key != Key.Enter && e.key != Key.NumPadEnter && e.key != Key.DirectionCenter) return@onKeyEvent false
+                        if (enabled) when (e.type) {
+                            KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) ovh.adan.allstar.HwPtt.press(true)
+                            KeyEventType.KeyUp -> ovh.adan.allstar.HwPtt.press(false)
+                        }
+                        true
+                    }
+                    .focusable()
                     .pointerInput(enabled, mode) {
                         if (!enabled) return@pointerInput
                         awaitEachGesture {

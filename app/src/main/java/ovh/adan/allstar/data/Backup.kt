@@ -43,6 +43,7 @@ object Backup {
                 .put("volumeKeyPtt", prefs.volumeKeyPtt).put("btPtt", prefs.btPtt).put("btMic", prefs.btMic).put("txTimeout", prefs.txTimeoutSec)
                 .put("autoConnect", prefs.autoConnect).put("startOnBoot", prefs.startOnBoot)
                 .put("sendCallerId", prefs.sendCallerId).put("keepScreenOn", prefs.keepScreenOn)
+                .put("uiMode", prefs.uiMode.name).put("hwPttKey", prefs.hwPttKey)
                 .put("lang", Lang.code(ctx)))
         val out = JSONObject().put("app", APP).put("v", 1)
         if (!withSecrets) return out.put("data", body).toString(2)
@@ -101,6 +102,8 @@ object Backup {
             if (s.has("startOnBoot")) prefs.startOnBoot = s.getBoolean("startOnBoot")
             if (s.has("sendCallerId")) prefs.sendCallerId = s.getBoolean("sendCallerId")
             if (s.has("keepScreenOn")) prefs.keepScreenOn = s.getBoolean("keepScreenOn")
+            if (s.has("uiMode")) runCatching { prefs.uiMode = UiMode.valueOf(s.getString("uiMode")) }
+            if (s.has("hwPttKey")) prefs.hwPttKey = s.getInt("hwPttKey")
             if (s.has("lang")) Lang.set(ctx, s.getString("lang"))
         }
         return incoming.size

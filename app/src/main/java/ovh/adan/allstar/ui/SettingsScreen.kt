@@ -62,6 +62,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -167,6 +168,24 @@ fun SettingsScreen(
             }
 
             SettingsCard {
+                Text(stringResource(R.string.ui_mode), style = MaterialTheme.typography.titleMedium)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    ovh.adan.allstar.data.UiMode.entries.forEachIndexed { i, m ->
+                        SegmentedButton(selected = prefs.uiMode == m, onClick = { prefs.uiMode = m; onSettingsChanged() },
+                            shape = SegmentedButtonDefaults.itemShape(i, ovh.adan.allstar.data.UiMode.entries.size)) {
+                            Text(stringResource(when (m) {
+                                ovh.adan.allstar.data.UiMode.AUTO -> R.string.ui_auto
+                                ovh.adan.allstar.data.UiMode.NORMAL -> R.string.ui_normal
+                                ovh.adan.allstar.data.UiMode.POC -> R.string.ui_poc
+                            }), maxLines = 1)
+                        }
+                    }
+                }
+                Text(stringResource(R.string.ui_mode_sub), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            SettingsCard {
                 Text(stringResource(R.string.ptt), style = MaterialTheme.typography.titleMedium)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     PttMode.entries.forEachIndexed { i, m ->
@@ -185,6 +204,7 @@ fun SettingsScreen(
                 ToggleRow(stringResource(R.string.volume_ptt), stringResource(R.string.volume_ptt_sub), prefs.volumeKeyPtt) {
                     prefs.volumeKeyPtt = it; onSettingsChanged()
                 }
+                HwPttRows(onSettingsChanged)
                 ToggleRow(stringResource(R.string.keep_screen), null, prefs.keepScreenOn) { prefs.keepScreenOn = it; onSettingsChanged() }
                 ToggleRow(stringResource(R.string.cid_send), stringResource(R.string.cid_send_sub), prefs.sendCallerId) { prefs.sendCallerId = it; onSettingsChanged() }
                 ToggleRow(stringResource(R.string.auto_connect), stringResource(R.string.auto_connect_sub), prefs.autoConnect) {
@@ -350,6 +370,61 @@ private fun ChooserCard(account: Boolean, title: Int, sub: Int, onClick: () -> U
             }
         }
     }
+}
+
+/** Hardware PTT key: assign (next key pressed), clear, and the optional accessibility service. */
+@Composable
+private fun HwPttRows(onChanged: () -> Unit) {
+    val prefs = Radio.prefs
+    val ctx = LocalContext.current
+    val learning = ovh.adan.allstar.ui.PocKeys.learnPtt
+    var accOn by remember { mutableStateOf(ovh.adan.allstar.HwPtt.accessibilityOn(ctx)) }
+    var ask by remember { mutableStateOf(false) }
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        accOn = ovh.adan.allstar.HwPtt.accessibilityOn(ctx)
+        onPauseOrDispose { }
+    }
+    LaunchedEffect(learning) { if (!learning) onChanged() }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.hw_ptt), style = MaterialTheme.typography.bodyLarge)
+            Text(if (learning) stringResource(R.string.hw_ptt_press) else ovh.adan.allstar.HwPtt.keyName(prefs.hwPttKey),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (learning) LocalRadioColors.current.star else MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (prefs.hwPttKey >= 0 && !learning) TextButton(onClick = { prefs.hwPttKey = -1; prefs.hwPttAviso = -1; onChanged() }) {
+            Text(stringResource(R.string.hw_ptt_clear))
+        }
+        FilledTonalButton(onClick = { ovh.adan.allstar.ui.PocKeys.learnPtt = !learning }) {
+            Text(stringResource(if (learning) R.string.cancel else R.string.hw_ptt_assign))
+        }
+    }
+    if (prefs.hwPttKey >= 0) Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.hw_ptt_bg), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(if (accOn) R.string.hw_ptt_bg_on else R.string.hw_ptt_bg_off), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(onClick = {
+            if (accOn) runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            else ask = true
+        }) { Text(stringResource(if (accOn) R.string.hw_ptt_bg_settings else R.string.hw_ptt_bg_enable)) }
+    }
+    Text(stringResource(R.string.hw_ptt_sub), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // prominent disclosure and explicit consent before the accessibility settings (Google Play policy)
+    if (ask) AlertDialog(
+        onDismissRequest = { ask = false },
+        title = { Text(stringResource(R.string.acc_consent_title)) },
+        text = { Text(stringResource(R.string.acc_disclosure)) },
+        confirmButton = {
+            TextButton(onClick = {
+                ask = false; prefs.accAsked = true
+                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            }) { Text(stringResource(R.string.acc_consent_ok)) }
+        },
+        dismissButton = { TextButton(onClick = { ask = false; prefs.accAsked = true }) { Text(stringResource(R.string.acc_consent_no)) } },
+    )
 }
 
 @Composable
