@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "ovh.adan.allstar"
         targetSdk = 36
-        versionCode = 11
+        versionCode = 12
         versionName = "1.0.5"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64") }
     }
