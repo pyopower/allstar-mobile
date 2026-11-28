@@ -134,7 +134,7 @@ class Prefs(ctx: Context) {
         set(v) { sp.edit().putInt("txTimeout", v).apply() }
 
     var autoConnect: Boolean
-        get() = sp.getBoolean("autoConnect", false)
+        get() = sp.getBoolean("autoConnect", ovh.adan.allstar.Flavor.AUTO_CONNECT_DEFAULT)
         set(v) { sp.edit().putBoolean("autoConnect", v).apply() }
 
     var startOnBoot: Boolean

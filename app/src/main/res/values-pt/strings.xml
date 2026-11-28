@@ -256,4 +256,5 @@
     <string name="lite_fill_all">Preencha o indicativo e os restantes campos</string>
     <string name="led">LED de RX/TX</string>
     <string name="led_sub">Verde a receber, vermelho a transmitir. Em equipamentos PoC com LED frontal, e em telemóveis até Android 7 com o ecrã desligado.</string>
+    <string name="lite_exit">Sair</string>
 </resources>

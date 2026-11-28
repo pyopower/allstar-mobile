@@ -202,7 +202,7 @@ class LiteActivity : Activity() {
             if (b.getTag(R.id.lite_bg) != c) { b.setTag(R.id.lite_bg, c); (b.background as? GradientDrawable)?.setColor(c) }
         }
         vPower?.let { pw ->
-            val t = getString(if (s.conn == Conn.DISCONNECTED) R.string.connect else R.string.disconnect)
+            val t = getString(if (s.conn == Conn.DISCONNECTED) R.string.connect else R.string.lite_exit)
             if (pw.text.toString() != t) pw.text = t
         }
     }
@@ -290,7 +290,7 @@ class LiteActivity : Activity() {
     }
 
     private fun power() {
-        if (Radio.state.value.conn != Conn.DISCONNECTED) { Radio.disconnect(); return }
+        if (Radio.state.value.conn != Conn.DISCONNECTED) { exitApp(); return }
         val p = prefs.activeProfile
         when {
             p == null -> { editing = Profile(); screen = "profile"; show() }
@@ -443,9 +443,18 @@ class LiteActivity : Activity() {
             if (langs[i].first != Lang.code(this)) { Lang.set(this, langs[i].first); recreate() }
         }, lp(match = true))
 
-        root.addView(button(getString(R.string.quit)) { Radio.disconnect(); finish() }, lp(match = true, top = 10))
+        root.addView(button(getString(R.string.quit)) { exitApp() }, lp(match = true, top = 10))
         root.addView(text("Mobile ASL Client ${BuildConfig.VERSION_NAME}\nby C31AG Adán", 11f, MUTE), lp(top = 6))
         return ScrollView(this).apply { setBackgroundColor(BG); addView(root) }
+    }
+
+    /** Salir: disconnect and close completely (opening the app again connects by itself). */
+    private fun exitApp() {
+        Radio.disconnect()
+        LinkService.stop(this)
+        finish()
+        // killing the process at once could leave the service running and Android would revive it
+        Handler(mainLooper).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 800)
     }
 
     private fun openAccessibility() = runCatching { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }

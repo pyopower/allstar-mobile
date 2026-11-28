@@ -256,4 +256,5 @@
     <string name="lite_fill_all">Rufzeichen und die übrigen Felder ausfüllen</string>
     <string name="led">RX/TX-LED</string>
     <string name="led_sub">Grün beim Empfang, rot beim Senden. Auf PoC-Geräten mit Front-LED und auf Handys bis Android 7 bei ausgeschaltetem Bildschirm.</string>
+    <string name="lite_exit">Beenden</string>
 </resources>

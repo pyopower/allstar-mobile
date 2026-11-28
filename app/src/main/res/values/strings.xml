@@ -266,4 +266,5 @@
     <string name="lite_fill_all">Fill in the callsign and the other fields</string>
     <string name="led">RX/TX LED</string>
     <string name="led_sub">Green receiving, red transmitting. On PoC radios with a front LED, and on phones up to Android 7 with the screen off.</string>
+    <string name="lite_exit">Exit</string>
 </resources>

@@ -256,4 +256,5 @@
     <string name="lite_fill_all">Remplissez l\'indicatif et les autres champs</string>
     <string name="led">LED RX/TX</string>
     <string name="led_sub">Vert en réception, rouge en émission. Sur les appareils PoC avec LED frontale, et sur les téléphones jusqu\'à Android 7 écran éteint.</string>
+    <string name="lite_exit">Quitter</string>
 </resources>

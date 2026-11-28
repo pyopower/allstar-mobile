@@ -256,4 +256,5 @@
     <string name="lite_fill_all">Compila il nominativo e gli altri campi</string>
     <string name="led">LED RX/TX</string>
     <string name="led_sub">Verde in ricezione, rosso in trasmissione. Su apparati PoC con LED frontale, e su telefoni fino ad Android 7 a schermo spento.</string>
+    <string name="lite_exit">Esci</string>
 </resources>
