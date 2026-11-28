@@ -117,7 +117,8 @@ object Radio {
 
     /** Re-dial at once when the phone changes network (Wi-Fi <-> mobile) or one comes back. */
     private fun watchNetwork() {
-        val cm = app.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        if (android.os.Build.VERSION.SDK_INT < 24) return   // older: the reconnect back-off covers it
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return
         runCatching {
             cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: android.net.Network) {
@@ -482,7 +483,7 @@ object Radio {
     /** Hold the speaker-mic's PTT only while connected to a node and only if enabled in Settings. */
     fun updateBtPtt() {
         HwPtt.update(app, _state.value.conn != Conn.DISCONNECTED)
-        val want = prefs.btPtt && _state.value.conn != Conn.DISCONNECTED
+        val want = prefs.btPtt && _state.value.conn != Conn.DISCONNECTED && android.os.Build.VERSION.SDK_INT >= 21
         if (want == (btPtt != null)) return
         if (!want) {
             btPtt?.stop(); btPtt = null
@@ -545,7 +546,7 @@ object Radio {
             when {
                 android.os.Build.VERSION.SDK_INT >= 33 -> v.vibrate(effect!!,
                     android.os.VibrationAttributes.createForUsage(android.os.VibrationAttributes.USAGE_ALARM))
-                effect != null -> @Suppress("DEPRECATION") v.vibrate(effect,
+                android.os.Build.VERSION.SDK_INT >= 26 -> @Suppress("DEPRECATION") v.vibrate(effect!!,
                     android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build())
                 else -> @Suppress("DEPRECATION") v.vibrate(ms)
             }

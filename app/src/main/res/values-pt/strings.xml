@@ -248,4 +248,12 @@
     <string name="acc_consent_ok">Aceitar e abrir definições</string>
     <string name="acc_consent_no">Não, obrigado</string>
     <string name="acc_service_desc">Permite que a tecla PTT atribuída no Mobile ASL Client funcione com a app minimizada ou o ecrã desligado. Só lê essa tecla.</string>
+    <string name="lite_fav_add">Adicionar aos favoritos</string>
+    <string name="lite_fav_remove">Remover dos favoritos</string>
+    <string name="lite_search">Procurar</string>
+    <string name="lite_disconnect_first">Desligue primeiro</string>
+    <string name="lite_device">Equipamento</string>
+    <string name="lite_fill_all">Preencha o indicativo e os restantes campos</string>
+    <string name="led">LED de RX/TX</string>
+    <string name="led_sub">Verde a receber, vermelho a transmitir. Em equipamentos PoC com LED frontal, e em telemóveis até Android 7 com o ecrã desligado.</string>
 </resources>

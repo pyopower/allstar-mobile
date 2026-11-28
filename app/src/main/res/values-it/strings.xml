@@ -248,4 +248,12 @@
     <string name="acc_consent_ok">Accetta e apri impostazioni</string>
     <string name="acc_consent_no">No, grazie</string>
     <string name="acc_service_desc">Fa funzionare il tasto PTT assegnato in Mobile ASL Client con l\'app ridotta a icona o lo schermo spento. Legge solo quel tasto.</string>
+    <string name="lite_fav_add">Aggiungi ai preferiti</string>
+    <string name="lite_fav_remove">Togli dai preferiti</string>
+    <string name="lite_search">Cerca</string>
+    <string name="lite_disconnect_first">Prima disconnetti</string>
+    <string name="lite_device">Apparato</string>
+    <string name="lite_fill_all">Compila il nominativo e gli altri campi</string>
+    <string name="led">LED RX/TX</string>
+    <string name="led_sub">Verde in ricezione, rosso in trasmissione. Su apparati PoC con LED frontale, e su telefoni fino ad Android 7 a schermo spento.</string>
 </resources>

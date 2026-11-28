@@ -110,8 +110,10 @@ object AslAccount {
 
     /** Minimal DNS TXT lookup over UDP (Android has no TXT API before API 29). */
     private fun queryTxt(ctx: Context, name: String): List<String> {
-        val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        val servers = cm?.getLinkProperties(cm.activeNetwork)?.dnsServers.orEmpty() +
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val sys = if (android.os.Build.VERSION.SDK_INT >= 23) cm?.getLinkProperties(cm.activeNetwork)?.dnsServers.orEmpty()
+            else emptyList()
+        val servers = sys +
             listOf(InetAddress.getByName("1.1.1.1"), InetAddress.getByName("8.8.8.8"))
         val id = Random.nextInt(0, 0xffff)
         val q = ByteArrayOutputStream().apply {
@@ -166,6 +168,7 @@ object AslAccount {
 
     private const val KEY_ALIAS = "asl-portal"
 
+    @android.annotation.TargetApi(23)
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
@@ -176,15 +179,18 @@ object AslAccount {
         }.generateKey()
     }
 
+    /** Android 4.4-5.x have no AES key in the Keystore: the password stays in the app's private storage. */
     fun seal(plain: String): String {
         if (plain.isEmpty()) return ""
+        if (android.os.Build.VERSION.SDK_INT < 23) return "p0:" + Base64.encodeToString(plain.toByteArray(), Base64.NO_WRAP)
         val c = Cipher.getInstance("AES/GCM/NoPadding"); c.init(Cipher.ENCRYPT_MODE, key())
         return "v1:" + Base64.encodeToString(c.iv + c.doFinal(plain.toByteArray()), Base64.NO_WRAP)
     }
 
     /** Empty if it cannot be decrypted (e.g. restored onto another phone): the user types it again. */
     fun open(sealed: String): String = runCatching {
-        if (!sealed.startsWith("v1:")) return@runCatching ""
+        if (sealed.startsWith("p0:")) return@runCatching String(Base64.decode(sealed.substring(3), Base64.NO_WRAP))
+        if (!sealed.startsWith("v1:") || android.os.Build.VERSION.SDK_INT < 23) return@runCatching ""
         val all = Base64.decode(sealed.substring(3), Base64.NO_WRAP)
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, all, 0, 12))

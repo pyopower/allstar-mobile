@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AllStar" parent="android:Theme.Material.NoActionBar">
+    <!-- Android 4.4 (lite); values-v21 has the Material one -->
+    <style name="Theme.AllStar" parent="android:Theme.Holo.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
     <color name="bg">#0B1220</color>
     <color name="ic_bg">#0B1220</color>

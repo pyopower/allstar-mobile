@@ -258,4 +258,12 @@
     <string name="acc_consent_ok">Accept and open settings</string>
     <string name="acc_consent_no">No thanks</string>
     <string name="acc_service_desc">Lets the PTT key you assigned in Mobile ASL Client work with the app minimised or the screen off. It only reads that key.</string>
+    <string name="lite_fav_add">Add to favourites</string>
+    <string name="lite_fav_remove">Remove from favourites</string>
+    <string name="lite_search">Search</string>
+    <string name="lite_disconnect_first">Disconnect first</string>
+    <string name="lite_device">Device</string>
+    <string name="lite_fill_all">Fill in the callsign and the other fields</string>
+    <string name="led">RX/TX LED</string>
+    <string name="led_sub">Green receiving, red transmitting. On PoC radios with a front LED, and on phones up to Android 7 with the screen off.</string>
 </resources>

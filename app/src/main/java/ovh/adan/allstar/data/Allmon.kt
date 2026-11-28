@@ -3,17 +3,10 @@ package ovh.adan.allstar.data
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
-import okhttp3.WebSocket
-import okhttp3.WebSocketListener
 import org.json.JSONObject
-import java.util.concurrent.TimeUnit
 
 /**
  * Who is talking: app_rpt does not tell IAX clients which link is keyed, but Allmon3 (installed with
@@ -21,10 +14,8 @@ import java.util.concurrent.TimeUnit
  * The status stream needs no login. The base URL is the profile's, or found next to the node host.
  */
 class AllmonWatcher(private val profile: Profile, private val onTalkers: (Set<String>) -> Unit) {
-    private val http = OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-        .pingInterval(20, TimeUnit.SECONDS).build()
     private var job: Job? = null
-    @Volatile private var ws: WebSocket? = null
+    @Volatile private var ws: WebSocketLite? = null
 
     fun start(scope: CoroutineScope) {
         job = scope.launch(Dispatchers.IO) {
@@ -39,14 +30,9 @@ class AllmonWatcher(private val profile: Profile, private val onTalkers: (Set<St
                 android.util.Log.i("Allmon", "using $base")
                 val port = runCatching { statPort(base) }.getOrNull()
                 if (port == null) { base = null; delay(30_000); continue }
-                val closed = Channel<Unit>(1)
                 val url = base.replaceFirst("http", "ws") + "ws/$port"
-                ws = http.newWebSocket(Request.Builder().url(url).header("User-Agent", Http.UA).build(), object : WebSocketListener() {
-                    override fun onMessage(webSocket: WebSocket, text: String) { parse(text) }
-                    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { closed.trySend(Unit) }
-                    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { closed.trySend(Unit) }
-                })
-                closed.receive()
+                val w = WebSocketLite(url, Http.UA).also { ws = it }
+                runCatching { w.run { parse(it) } }.onFailure { android.util.Log.i("Allmon", "stream ended: $it") }
                 onTalkers(emptySet())
                 delay(10_000)
             }
@@ -55,8 +41,7 @@ class AllmonWatcher(private val profile: Profile, private val onTalkers: (Set<St
 
     fun stop() {
         job?.cancel(); job = null
-        ws?.cancel(); ws = null
-        http.dispatcher.executorService.shutdown()
+        ws?.close(); ws = null
     }
 
     private fun candidates(): List<String> {
@@ -68,11 +53,7 @@ class AllmonWatcher(private val profile: Profile, private val onTalkers: (Set<St
         return listOf("https://$h/", "https://$h/allmon3/", "http://$h/", "http://$h/allmon3/")
     }
 
-    private fun get(url: String): String? = runCatching {
-        http.newCall(Request.Builder().url(url).header("User-Agent", Http.UA).build()).execute().use { r ->
-            if (r.isSuccessful) r.body?.string() else null
-        }
-    }.getOrNull()
+    private fun get(url: String): String? = runCatching { Http.get(url, 5000) }.getOrNull()
 
     private fun probe(base: String): Boolean {
         val t = get(base + "master/node/listall") ?: return false

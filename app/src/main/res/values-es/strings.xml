@@ -257,4 +257,12 @@
     <string name="acc_consent_ok">Aceptar y abrir ajustes</string>
     <string name="acc_consent_no">No, gracias</string>
     <string name="acc_service_desc">Permite que la tecla PTT que asignaste en Mobile ASL Client funcione con la app minimizada o la pantalla apagada. Solo lee esa tecla.</string>
+    <string name="lite_fav_add">Añadir a favoritos</string>
+    <string name="lite_fav_remove">Quitar de favoritos</string>
+    <string name="lite_search">Buscar</string>
+    <string name="lite_disconnect_first">Desconecta antes</string>
+    <string name="lite_device">Equipo</string>
+    <string name="lite_fill_all">Rellena el indicativo y el resto de campos</string>
+    <string name="led">LED de RX/TX</string>
+    <string name="led_sub">Verde al recibir, rojo al transmitir. En equipos PoC con LED frontal, y en teléfonos hasta Android 7 con la pantalla apagada.</string>
 </resources>

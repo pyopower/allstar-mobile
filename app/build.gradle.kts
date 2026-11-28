@@ -10,10 +10,22 @@ android {
 
     defaultConfig {
         applicationId = "ovh.adan.allstar"
-        minSdk = 24
         targetSdk = 36
         versionCode = 10
         versionName = "1.0.4"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64") }
+    }
+    ndkVersion = "25.2.9519653"     // the last one that builds for Android 4.4 (lite)
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
+    flavorDimensions += "ui"
+    productFlavors {
+        // phones: Compose UI with the normal and PoC layouts
+        create("full") { dimension = "ui"; minSdk = 24 }
+        // old PoC radios (Android 4.4+, small screens): Views UI, no androidx
+        create("lite") {
+            dimension = "ui"; minSdk = 19
+            applicationIdSuffix = ".lite"; versionNameSuffix = "-lite"
+        }
     }
 
     // Release signing: keystore and passwords live outside the repo
@@ -47,16 +59,20 @@ android {
 
 dependencies {
     val bom = platform("androidx.compose:compose-bom:2025.09.01")
-    implementation(bom)
-    implementation("androidx.core:core-ktx:1.16.0")
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
+    "fullImplementation"(bom)
+    "fullImplementation"("androidx.core:core-ktx:1.16.0")
+    "fullImplementation"("androidx.activity:activity-compose:1.10.1")
+    "fullImplementation"("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    "fullImplementation"("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    "fullImplementation"("androidx.compose.ui:ui")
+    "fullImplementation"("androidx.compose.foundation:foundation")
+    "fullImplementation"("androidx.compose.material3:material3")
+    "fullImplementation"("androidx.compose.material:material-icons-extended")
+    // the Compose compiler plugin runs on every flavor: the lite one only needs the runtime to compile
+    "liteCompileOnly"(bom)
+    "liteCompileOnly"("androidx.compose.runtime:runtime")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // modern TLS (AES-GCM, ChaCha20) on Android 4.4
+    "liteImplementation"("org.conscrypt:conscrypt-android:2.5.3")
     testImplementation("junit:junit:4.13.2")
 }

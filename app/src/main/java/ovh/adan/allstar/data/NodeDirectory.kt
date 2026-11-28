@@ -165,7 +165,9 @@ class NodeDirectory(ctx: Context) {
     }
 
     private fun unescape(t: String) =
-        if ('&' in t) android.text.Html.fromHtml(t, android.text.Html.FROM_HTML_MODE_LEGACY).toString() else t
+        if ('&' !in t) t
+        else if (android.os.Build.VERSION.SDK_INT >= 24) android.text.Html.fromHtml(t, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
+        else @Suppress("DEPRECATION") android.text.Html.fromHtml(t).toString()
 
     fun searchEchoLink(query: String, type: ElType? = null): List<EchoStation> {
         val all = _echo.value.let { l -> if (type == null) l else l.filter { it.type == type } }

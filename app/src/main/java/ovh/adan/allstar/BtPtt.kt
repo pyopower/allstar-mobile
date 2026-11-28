@@ -24,6 +24,7 @@ import android.view.KeyEvent
  *    from the BT mic; it is closed when idle (receive stays on A2DP).
  * Opt-in. With PTT Bridge running it yields the button to it (PTT Bridge then sends PTT intents).
  */
+@android.annotation.TargetApi(21)
 class BtPtt(
     private val ctx: Context,
     private val useMic: () -> Boolean,

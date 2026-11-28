@@ -151,6 +151,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("sendCallerId", true)
         set(v) { sp.edit().putBoolean("sendCallerId", v).apply() }
 
+    /** RX/TX LED (green / red) while connected. */
+    var led: Boolean
+        get() = sp.getBoolean("led", true)
+        set(v) { sp.edit().putBoolean("led", v).apply() }
+
     var keepScreenOn: Boolean
         get() = sp.getBoolean("keepScreenOn", false)
         set(v) { sp.edit().putBoolean("keepScreenOn", v).apply() }

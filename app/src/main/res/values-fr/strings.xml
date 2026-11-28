@@ -248,4 +248,12 @@
     <string name="acc_consent_ok">Accepter et ouvrir les réglages</string>
     <string name="acc_consent_no">Non merci</string>
     <string name="acc_service_desc">Permet à la touche PTT attribuée dans Mobile ASL Client de marcher app réduite ou écran éteint. Il ne lit que cette touche.</string>
+    <string name="lite_fav_add">Ajouter aux favoris</string>
+    <string name="lite_fav_remove">Retirer des favoris</string>
+    <string name="lite_search">Chercher</string>
+    <string name="lite_disconnect_first">Déconnectez d\'abord</string>
+    <string name="lite_device">Appareil</string>
+    <string name="lite_fill_all">Remplissez l\'indicatif et les autres champs</string>
+    <string name="led">LED RX/TX</string>
+    <string name="led_sub">Vert en réception, rouge en émission. Sur les appareils PoC avec LED frontale, et sur les téléphones jusqu\'à Android 7 écran éteint.</string>
 </resources>

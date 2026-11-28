@@ -116,7 +116,10 @@ class AudioEngine(private val callbacks: Callbacks) {
     private fun playLoop() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val minBuf = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val track = AudioTrack.Builder()
+        val track = if (android.os.Build.VERSION.SDK_INT < 23) @Suppress("DEPRECATION")
+            AudioTrack(android.media.AudioManager.STREAM_MUSIC, RATE, AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, FRAME * 2 * 4), AudioTrack.MODE_STREAM)
+        else AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)

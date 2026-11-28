@@ -248,4 +248,12 @@
     <string name="acc_consent_ok">Akzeptieren und Einstellungen öffnen</string>
     <string name="acc_consent_no">Nein, danke</string>
     <string name="acc_service_desc">Lässt die in Mobile ASL Client zugewiesene PTT-Taste auch bei minimierter App oder ausgeschaltetem Bildschirm funktionieren. Liest nur diese Taste.</string>
+    <string name="lite_fav_add">Zu Favoriten</string>
+    <string name="lite_fav_remove">Aus Favoriten entfernen</string>
+    <string name="lite_search">Suchen</string>
+    <string name="lite_disconnect_first">Zuerst trennen</string>
+    <string name="lite_device">Gerät</string>
+    <string name="lite_fill_all">Rufzeichen und die übrigen Felder ausfüllen</string>
+    <string name="led">RX/TX-LED</string>
+    <string name="led_sub">Grün beim Empfang, rot beim Senden. Auf PoC-Geräten mit Front-LED und auf Handys bis Android 7 bei ausgeschaltetem Bildschirm.</string>
 </resources>
