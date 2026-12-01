@@ -246,6 +246,7 @@
     <string name="acc_consent_title">Utiliser le service d\'accessibilité ?</string>
     <string name="acc_disclosure">Cette app utilise l\'API d\'accessibilité d\'Android (AccessibilityService) uniquement pour recevoir la touche PTT physique que vous attribuez, afin qu\'elle marche aussi app réduite ou écran éteint. Elle ne lit ni l\'écran, ni les autres apps, ni ce que vous tapez, et laisse passer toutes les autres touches. Aucune donnée n\'est collectée, stockée ou partagée. C\'est facultatif : sans lui, la touche ne marche qu\'avec l\'app ouverte.</string>
     <string name="acc_consent_ok">Accepter et ouvrir les réglages</string>
+    <string name="acc_consent_accept">Accepter</string>
     <string name="acc_consent_no">Non merci</string>
     <string name="acc_service_desc">Permet à la touche PTT attribuée dans Mobile ASL Client de marcher app réduite ou écran éteint. Il ne lit que cette touche.</string>
     <string name="lite_fav_add">Ajouter aux favoris</string>

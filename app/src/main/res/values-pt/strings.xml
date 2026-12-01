@@ -246,6 +246,7 @@
     <string name="acc_consent_title">Usar o serviço de acessibilidade?</string>
     <string name="acc_disclosure">Esta app usa a API de acessibilidade do Android (AccessibilityService) apenas para receber a tecla PTT física que atribuir, para que continue a funcionar com a app minimizada ou o ecrã desligado. Não lê o ecrã, outras apps nem nada do que escreve, e deixa passar as restantes teclas. Não recolhe, guarda nem partilha dados. É opcional: sem ele, a tecla só funciona com a app aberta.</string>
     <string name="acc_consent_ok">Aceitar e abrir definições</string>
+    <string name="acc_consent_accept">Aceitar</string>
     <string name="acc_consent_no">Não, obrigado</string>
     <string name="acc_service_desc">Permite que a tecla PTT atribuída no Mobile ASL Client funcione com a app minimizada ou o ecrã desligado. Só lê essa tecla.</string>
     <string name="lite_fav_add">Adicionar aos favoritos</string>

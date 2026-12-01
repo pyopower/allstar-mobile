@@ -1,0 +1,4 @@
+• PoC layout for small screens and PoC radios: big status, node picker, D-pad and keypad (type a node number or DTMF)
+• Any key can be the hardware PTT, also with the screen off (optional accessibility service)
+• PTT of Inrico, Runbo, Sonim, MeiG… PoC radios
+• RX/TX LED (green/red)

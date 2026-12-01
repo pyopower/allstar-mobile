@@ -11,8 +11,8 @@ android {
     defaultConfig {
         applicationId = "ovh.adan.allstar"
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.0.5"
+        versionCode = 13
+        versionName = "1.0.6"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64") }
     }
     ndkVersion = "25.2.9519653"     // the last one that builds for Android 4.4 (lite)

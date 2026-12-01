@@ -85,6 +85,7 @@ class LiteActivity : Activity() {
             if (missing.isNotEmpty()) requestPermissions(missing.toTypedArray(), 1)
         }
         handleLink(intent)
+        AccDisclosure.fromIntent(this, intent)
         if (prefs.profiles.isEmpty() && editing == null) { editing = Profile(); screen = "profile" }
         show()
         if (savedInstanceState == null && prefs.autoConnect && Radio.state.value.conn == Conn.DISCONNECTED)
@@ -92,7 +93,7 @@ class LiteActivity : Activity() {
         h.post(tick)
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleLink(intent); show() }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleLink(intent); AccDisclosure.fromIntent(this, intent); show() }
 
     /** mobileasl://add?… setup link (from tools/setup-node.sh): review it in the profile form. */
     private fun handleLink(i: Intent?) {
@@ -415,11 +416,11 @@ class LiteActivity : Activity() {
         if (prefs.hwPttKey >= 0) kr.addView(button(getString(R.string.hw_ptt_clear)) { prefs.hwPttKey = -1; prefs.hwPttAviso = -1; show() },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(kr, lp(match = true))
-        if (prefs.hwPttKey >= 0) {
+        run {
             val on = HwPtt.accessibilityOn(this)
             root.addView(text(getString(R.string.hw_ptt_bg) + ": " + getString(if (on) R.string.hw_ptt_bg_on else R.string.hw_ptt_bg_off), 12f, MUTE), lp(top = 2))
             root.addView(button(getString(if (on) R.string.hw_ptt_bg_settings else R.string.hw_ptt_bg_enable)) {
-                if (on) openAccessibility() else askAccessibility()
+                if (on && prefs.accConsent) AccDisclosure.openSettings(this) else AccDisclosure.show(this)
             }, lp(match = true))
         }
         root.addView(text(getString(R.string.hw_ptt_sub), 11f, MUTE), lp(top = 2))
@@ -455,16 +456,6 @@ class LiteActivity : Activity() {
         finish()
         // killing the process at once could leave the service running and Android would revive it
         Handler(mainLooper).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 800)
-    }
-
-    private fun openAccessibility() = runCatching { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-
-    /** Prominent disclosure and explicit consent before the accessibility settings (Google Play policy). */
-    private fun askAccessibility() {
-        AlertDialog.Builder(this).setTitle(R.string.acc_consent_title).setMessage(R.string.acc_disclosure)
-            .setPositiveButton(R.string.acc_consent_ok) { _, _ -> prefs.accAsked = true; openAccessibility() }
-            .setNegativeButton(R.string.acc_consent_no) { _, _ -> prefs.accAsked = true }
-            .show()
     }
 
     // ---------------------------------------------------------------- profile form
@@ -541,7 +532,7 @@ class LiteActivity : Activity() {
                 prefs.hwPttKey = code; prefs.hwPttAviso = -1; learn = false
                 toast(getString(R.string.hw_ptt_assigned, HwPtt.keyName(code))); show()
                 // explain the accessibility service right away (prominent disclosure)
-                if (!HwPtt.accessibilityOn(this)) askAccessibility()
+                if (!HwPtt.accessibilityOn(this)) AccDisclosure.show(this)
             }
             return true
         }

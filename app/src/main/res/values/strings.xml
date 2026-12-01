@@ -256,6 +256,7 @@
     <string name="acc_consent_title">Use the accessibility service?</string>
     <string name="acc_disclosure">This app uses the Android AccessibilityService API only to receive the hardware PTT key you assign, so it keeps working with the app minimised or the screen off. It does not read the screen, other apps or anything you type, and lets every other key through. No data is collected, stored or shared. It is optional: without it, the key only works with the app open.</string>
     <string name="acc_consent_ok">Accept and open settings</string>
+    <string name="acc_consent_accept">Accept</string>
     <string name="acc_consent_no">No thanks</string>
     <string name="acc_service_desc">Lets the PTT key you assigned in Mobile ASL Client work with the app minimised or the screen off. It only reads that key.</string>
     <string name="lite_fav_add">Add to favourites</string>

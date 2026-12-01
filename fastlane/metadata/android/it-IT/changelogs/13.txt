@@ -1,0 +1,4 @@
+• Schermata PoC per schermi piccoli e apparati PoC: stato grande, selettore di nodo, D-pad e tastiera (digita un nodo o DTMF)
+• Qualsiasi tasto può essere il PTT fisico, anche a schermo spento (servizio di accessibilità facoltativo)
+• PTT degli apparati PoC Inrico, Runbo, Sonim, MeiG…
+• LED RX/TX (verde/rosso)

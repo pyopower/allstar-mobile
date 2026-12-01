@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         handleLink(intent)
+        AccDisclosure.fromIntent(this, intent)
         setContent { AllStarTheme { App() } }
         if (savedInstanceState == null && Radio.prefs.autoConnect && Radio.state.value.conn == Conn.DISCONNECTED) {
             Radio.prefs.activeProfile?.takeIf { it.isComplete }?.let { p ->
@@ -110,6 +111,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleLink(intent)
+        AccDisclosure.fromIntent(this, intent)
     }
 
     private fun handleLink(intent: Intent?) {
@@ -147,7 +149,7 @@ class MainActivity : ComponentActivity() {
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                     Radio.prefs.hwPttKey = code; Radio.prefs.hwPttAviso = -1; PocKeys.learnPtt = false
                     // explain the accessibility service right away (prominent disclosure, Google Play)
-                    if (!HwPtt.accessibilityOn(this)) window.decorView.post { askAccessibility() }
+                    if (!HwPtt.accessibilityOn(this)) window.decorView.post { AccDisclosure.show(this) }
                     Toast.makeText(this, getString(R.string.hw_ptt_assigned, HwPtt.keyName(code)), Toast.LENGTH_SHORT).show()
                 }
                 return true
@@ -164,20 +166,6 @@ class MainActivity : ComponentActivity() {
         }
         if (pocRadioShown && pocKeypad(event)) return true
         return super.dispatchKeyEvent(event)
-    }
-
-    /** Prominent disclosure and explicit consent before the accessibility settings (Google Play policy). */
-    private fun askAccessibility() {
-        if (isFinishing) return
-        android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.acc_consent_title)
-            .setMessage(R.string.acc_disclosure)
-            .setPositiveButton(R.string.acc_consent_ok) { _, _ ->
-                Radio.prefs.accAsked = true
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            }
-            .setNegativeButton(R.string.acc_consent_no) { _, _ -> Radio.prefs.accAsked = true }
-            .show()
     }
 
     /** PoC main screen: the radio keypad types DTMF or a node number; OK / call sends, back / delete erases. */

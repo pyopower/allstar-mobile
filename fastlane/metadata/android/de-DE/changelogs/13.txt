@@ -1,0 +1,4 @@
+• PoC-Ansicht für kleine Displays und PoC-Funkgeräte: großer Status, Knotenauswahl, Steuerkreuz und Tastatur (Knoten oder DTMF eingeben)
+• Jede Taste kann die Hardware-PTT sein, auch bei ausgeschaltetem Bildschirm (optionale Bedienungshilfe)
+• PTT von Inrico-, Runbo-, Sonim-, MeiG-PoC-Geräten…
+• RX/TX-LED (grün/rot)

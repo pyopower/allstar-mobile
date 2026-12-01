@@ -246,6 +246,7 @@
     <string name="acc_consent_title">Bedienungshilfe verwenden?</string>
     <string name="acc_disclosure">Diese App nutzt die Android-Bedienungshilfen-API (AccessibilityService) nur, um die zugewiesene Hardware-PTT-Taste zu empfangen, damit sie auch bei minimierter App oder ausgeschaltetem Bildschirm funktioniert. Sie liest weder den Bildschirm noch andere Apps oder Eingaben und lässt alle anderen Tasten durch. Es werden keine Daten erfasst, gespeichert oder weitergegeben. Optional: ohne sie geht die Taste nur bei geöffneter App.</string>
     <string name="acc_consent_ok">Akzeptieren und Einstellungen öffnen</string>
+    <string name="acc_consent_accept">Akzeptieren</string>
     <string name="acc_consent_no">Nein, danke</string>
     <string name="acc_service_desc">Lässt die in Mobile ASL Client zugewiesene PTT-Taste auch bei minimierter App oder ausgeschaltetem Bildschirm funktionieren. Liest nur diese Taste.</string>
     <string name="lite_fav_add">Zu Favoriten</string>

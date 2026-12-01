@@ -124,6 +124,10 @@ class Prefs(ctx: Context) {
     var accAsked: Boolean
         get() = sp.getBoolean("accAsked", false)
         set(v) { sp.edit().putBoolean("accAsked", v).apply() }
+    /** The user accepted the accessibility disclosure: until then the service ignores every key. */
+    var accConsent: Boolean
+        get() = sp.getBoolean("accConsent", false)
+        set(v) { sp.edit().putBoolean("accConsent", v).apply() }
 
     var uiMode: UiMode
         get() = runCatching { UiMode.valueOf(sp.getString("uiMode", "AUTO")!!) }.getOrDefault(UiMode.AUTO)

@@ -246,6 +246,7 @@
     <string name="acc_consent_title">Usare il servizio di accessibilità?</string>
     <string name="acc_disclosure">Questa app usa l\'API di accessibilità di Android (AccessibilityService) solo per ricevere il tasto PTT fisico che assegni, così funziona anche con l\'app ridotta a icona o lo schermo spento. Non legge lo schermo, altre app o ciò che scrivi, e lascia passare tutti gli altri tasti. Nessun dato viene raccolto, salvato o condiviso. È facoltativo: senza, il tasto funziona solo con l\'app aperta.</string>
     <string name="acc_consent_ok">Accetta e apri impostazioni</string>
+    <string name="acc_consent_accept">Accetta</string>
     <string name="acc_consent_no">No, grazie</string>
     <string name="acc_service_desc">Fa funzionare il tasto PTT assegnato in Mobile ASL Client con l\'app ridotta a icona o lo schermo spento. Legge solo quel tasto.</string>
     <string name="lite_fav_add">Aggiungi ai preferiti</string>

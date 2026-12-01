@@ -380,7 +380,6 @@ private fun HwPttRows(onChanged: () -> Unit) {
     val ctx = LocalContext.current
     val learning = ovh.adan.allstar.ui.PocKeys.learnPtt
     var accOn by remember { mutableStateOf(ovh.adan.allstar.HwPtt.accessibilityOn(ctx)) }
-    var ask by remember { mutableStateOf(false) }
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
         accOn = ovh.adan.allstar.HwPtt.accessibilityOn(ctx)
         onPauseOrDispose { }
@@ -400,32 +399,26 @@ private fun HwPttRows(onChanged: () -> Unit) {
             Text(stringResource(if (learning) R.string.cancel else R.string.hw_ptt_assign))
         }
     }
-    if (prefs.hwPttKey >= 0) Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.hw_ptt_bg), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(if (accOn) R.string.hw_ptt_bg_on else R.string.hw_ptt_bg_off), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(onClick = {
-            if (accOn) runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            else ask = true
+            val a = ctx.findActivity() ?: return@TextButton
+            // prominent disclosure and explicit consent before the accessibility settings (Google Play policy)
+            if (accOn && prefs.accConsent) ovh.adan.allstar.AccDisclosure.openSettings(a) else ovh.adan.allstar.AccDisclosure.show(a)
         }) { Text(stringResource(if (accOn) R.string.hw_ptt_bg_settings else R.string.hw_ptt_bg_enable)) }
     }
     Text(stringResource(R.string.hw_ptt_sub), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
-    // prominent disclosure and explicit consent before the accessibility settings (Google Play policy)
-    if (ask) AlertDialog(
-        onDismissRequest = { ask = false },
-        title = { Text(stringResource(R.string.acc_consent_title)) },
-        text = { Text(stringResource(R.string.acc_disclosure)) },
-        confirmButton = {
-            TextButton(onClick = {
-                ask = false; prefs.accAsked = true
-                runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-            }) { Text(stringResource(R.string.acc_consent_ok)) }
-        },
-        dismissButton = { TextButton(onClick = { ask = false; prefs.accAsked = true }) { Text(stringResource(R.string.acc_consent_no)) } },
-    )
+}
+
+private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
