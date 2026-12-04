@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         }
         handleLink(intent)
         AccDisclosure.fromIntent(this, intent)
+        if (savedInstanceState == null) AccDisclosure.firstRun(this)
         setContent { AllStarTheme { App() } }
         if (savedInstanceState == null && Radio.prefs.autoConnect && Radio.state.value.conn == Conn.DISCONNECTED) {
             Radio.prefs.activeProfile?.takeIf { it.isComplete }?.let { p ->

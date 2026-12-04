@@ -86,6 +86,7 @@ class LiteActivity : Activity() {
         }
         handleLink(intent)
         AccDisclosure.fromIntent(this, intent)
+        if (savedInstanceState == null) AccDisclosure.firstRun(this)
         if (prefs.profiles.isEmpty() && editing == null) { editing = Profile(); screen = "profile" }
         show()
         if (savedInstanceState == null && prefs.autoConnect && Radio.state.value.conn == Conn.DISCONNECTED)

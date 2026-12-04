@@ -20,6 +20,12 @@ object AccDisclosure {
         if (!Radio.prefs.accConsent) a.window.decorView.post { show(a) }
     }
 
+    /** First time the app opens: the disclosure comes up by itself (Google Play wants it in the normal flow, not only in Settings). */
+    fun firstRun(a: Activity) {
+        if (Radio.prefs.accAsked || HwPtt.accessibilityOn(a)) return
+        a.window.decorView.post { show(a) }
+    }
+
     fun show(a: Activity) {
         if (a.isFinishing) return
         val on = HwPtt.accessibilityOn(a)

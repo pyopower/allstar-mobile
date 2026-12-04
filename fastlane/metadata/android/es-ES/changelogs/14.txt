@@ -1,0 +1,4 @@
+• Pantalla PoC para pantallas pequeñas y equipos PoC: estado grande, selector de nodo, cruceta y teclado (teclea un nodo o DTMF)
+• Cualquier tecla puede ser el PTT físico, también con la pantalla apagada (servicio de accesibilidad opcional)
+• PTT de los PoC Inrico, Runbo, Sonim, MeiG…
+• LED de RX/TX (verde/rojo)
